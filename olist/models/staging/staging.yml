@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned orders from the raw Olist dataset. Excludes rows with null purchase timestamps."
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['delivered', 'shipped', 'canceled', 'unavailable',
+                       'invoiced', 'processing', 'created', 'approved']
+    
+  - name: stg_order_reviews
+    columns:
+      - name: review_score
+        tests:
+          - not_null
+  
+  - name: stg_order_items
+    columns:
+      - name: order_id
+        tests: 
+          - not_null
+      - name: price
+        tests:
+          - not_null
+      - name: item_revenue
+        tests:
+          - not_null

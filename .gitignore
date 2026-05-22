@@ -1,0 +1,13 @@
+.env
+airflow/.env
+*.env
+__pycache__/
+*.pyc
+venv/
+olist/target/
+olist/logs/
+logs/
+olist_dataset/
+.DS_Store
+.claude/
+.vscode/
