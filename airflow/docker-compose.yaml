@@ -72,16 +72,20 @@ x-airflow-common:
     # The following line can be used to set a custom config file, stored in the local config folder
     # If you want to use it, outcomment it and replace airflow.cfg with the name of your config file
     # AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
+    SNOWFLAKE_ACCOUNT: "${SNOWFLAKE_ACCOUNT}"
+    SNOWFLAKE_USER: "${SNOWFLAKE_USER}"
     SNOWFLAKE_PASSWORD: "${SNOWFLAKE_PASSWORD}"
+    # ingest.py runs inside this container, so it must reach the API server on the host
+    API_BASE: "http://host.docker.internal:8000"
 
   volumes:
     - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
     - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
     - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    - /Users/tenzinlodoe19/DE_Projects/portfolio_project/brazilian_e-commerce:/opt/airflow/project
-    - /Users/tenzinlodoe19/.aws:/home/airflow/.aws:ro
-    - /Users/tenzinlodoe19/.dbt:/home/airflow/.dbt:ro
+    - ..:/opt/airflow/project
+    - ${HOME}/.aws:/home/airflow/.aws:ro
+    - ${HOME}/.dbt:/home/airflow/.dbt:ro
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on

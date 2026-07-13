@@ -194,7 +194,7 @@ export DATABASE_URL="postgresql+psycopg2://your_user@localhost:5432/ecommerce"
 ```bash
 python -m venv venv
 source venv/bin/activate
-pip install fastapi uvicorn pandas boto3 pyarrow snowflake-connector-python dbt-snowflake
+pip install -r requirements.txt
 ```
 
 ### Run Locally (without Airflow)
@@ -202,7 +202,7 @@ pip install fastapi uvicorn pandas boto3 pyarrow snowflake-connector-python dbt-
 # 1. Start the API server
 uvicorn load.api_server:app --reload
 
-# 2. Ingest to S3
+# 2. Ingest to S3 (in a separate terminal, same env vars exported)
 python load/ingest.py
 
 # 3. Load into Snowflake
@@ -211,14 +211,19 @@ python load/load_snowflake.py
 # 4. Run dbt
 cd olist && dbt run --target snowflake && dbt test --target snowflake
 ```
+`load/ingest.py` reads the API address from `API_BASE` (defaults to `http://localhost:8000`, which is correct for this local flow). `load/load_snowflake.py` reads the S3 date partition from `INGEST_DATE` (defaults to today, matching whatever `ingest.py` just wrote) — only set it manually if you're re-running against an older ingest.
 
 ### Run via Airflow
 ```bash
 cd airflow
+# API server still runs on the host — Airflow's containers reach it via host.docker.internal
+uvicorn load.api_server:app --reload &
+
 docker compose up -d
 # Open http://localhost:8080 (user: airflow / pass: airflow)
 # Trigger the olist_pipeline DAG
 ```
+The Airflow containers mount `~/.aws` and `~/.dbt` (read-only) for AWS/Snowflake-via-dbt credentials, and read `SNOWFLAKE_ACCOUNT` / `SNOWFLAKE_USER` / `SNOWFLAKE_PASSWORD` from your shell environment at `docker compose up` time — make sure those are exported first (see [Environment Variables](#environment-variables) above).
 
 ---
 

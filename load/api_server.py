@@ -37,6 +37,6 @@ def get_category_translation():
     return Response(content=df.to_json(orient="records"), media_type="application/json")
 
 @app.get("/sellers")
-def get_reviews():
+def get_sellers():
     df = pd.read_csv(f"{DATA_DIR}/olist_sellers_dataset.csv")
     return Response(content=df.to_json(orient="records"), media_type="application/json")

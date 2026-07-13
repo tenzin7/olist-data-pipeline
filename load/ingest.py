@@ -1,10 +1,11 @@
+import os
 import requests
 import pandas as pd
 import boto3
 from io import BytesIO
 from datetime import date
 
-API_BASE = "http://host.docker.internal:8000"
+API_BASE = os.environ.get("API_BASE", "http://localhost:8000")
 BUCKET = "olist-pipeline"
 TODAY = str(date.today())
 

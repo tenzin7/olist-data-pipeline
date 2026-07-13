@@ -1,5 +1,6 @@
 import snowflake.connector
 import os
+from datetime import date
 
 conn = snowflake.connector.connect(
     account=os.environ["SNOWFLAKE_ACCOUNT"],
@@ -23,7 +24,7 @@ TABLES = [
     "sellers",
 ]
 
-DATE = "2026-05-21"
+DATE = os.environ.get("INGEST_DATE", str(date.today()))
 
 for table in TABLES:
     print(f"Loading {table}...")
